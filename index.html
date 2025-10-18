@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>I'm Sorry, Wifey 💖</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#FFF1F6;
+      --accent:#ff6b9a;
+      --accent-dark:#ff3b7a;
+      --text:#3b2b2b;
+      --card:#fff;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:linear-gradient(180deg,var(--bg),#FFF7FB);display:flex;align-items:center;justify-content:center;padding:28px;color:var(--text)}
+
+    .card{width:100%;max-width:820px;background:var(--card);border-radius:18px;padding:36px;box-shadow:0 10px 40px rgba(150,60,90,0.08);position:relative;overflow:hidden}
+
+    /* soft hearts floating in the background */
+    .hearts{position:absolute;inset:0;pointer-events:none;}
+    .heart{position:absolute;width:28px;height:28px;transform:rotate(-45deg);opacity:0.9}
+    .heart:before,.heart:after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;background:var(--accent)}
+    .heart:before{top:-14px}
+    .heart:after{left:14px}
+
+    header{display:flex;gap:18px;align-items:center}
+    .title{font-family:'Great Vibes',cursive;font-size:44px;color:var(--accent-dark);line-height:0.9}
+    .subtitle{font-size:15px;color:#7a4b60;margin-top:6px}
+
+    .message{margin-top:22px;font-size:18px;line-height:1.6;color:#5b3f45}
+
+    .personal{margin-top:18px;background:linear-gradient(180deg,rgba(255,255,255,0.8),var(--glass));padding:18px;border-radius:12px;border:1px solid rgba(255,107,154,0.12);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+    .personal p{margin:0;font-size:16px}
+
+    .center{display:flex;align-items:center;justify-content:center;margin-top:28px}
+    .btn{
+      background:linear-gradient(90deg,var(--accent),var(--accent-dark));border:none;color:white;padding:14px 22px;border-radius:999px;font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(255,107,154,0.18);transition:transform .18s ease,box-shadow .18s ease}
+    .btn:active{transform:translateY(2px)}
+
+    .hint{margin-top:14px;text-align:center;color:#a05b6b;font-size:14px}
+
+    /* surprise message */
+    .surprise{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,0.0),rgba(255,255,255,0.6));backdrop-filter:blur(6px);visibility:hidden;opacity:0;transition:opacity .4s ease}
+    .surprise.show{visibility:visible;opacity:1}
+    .surprise-card{background:white;padding:28px;border-radius:16px;max-width:720px;text-align:center;box-shadow:0 30px 80px rgba(100,30,60,0.12)}
+    .surprise-card h2{font-family:'Great Vibes',cursive;font-size:42px;margin:6px 0;color:var(--accent-dark)}
+    .surprise-card p{color:#5b3f45;font-size:18px}
+
+    /* confetti canvas sits on top */
+    #confetti-canvas{position:fixed;left:0;top:0;pointer-events:none;width:100%;height:100%;z-index:60}
+
+    footer{margin-top:18px;text-align:center;color:#9d6d7f;font-size:13px}
+
+    /* responsive */
+    @media (max-width:560px){
+      .title{font-size:34px}
+      .card{padding:24px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hearts" aria-hidden="true"></div>
+
+    <header>
+      <div>
+        <div class="title">I'm Sorry, Wifey 💖</div>
+        <div class="subtitle">A little page I made to say I'm truly sorry and how much I love you</div>
+      </div>
+    </header>
+
+    <div class="message">
+      <div>Hey my love —</div>
+      <div style="margin-top:10px">I know I slept without saying goodnight, and that hurt you. Being far apart makes every small moment count, and I should have been more thoughtful.</div>
+    </div>
+
+    <div class="personal" role="note" aria-label="Personal message from Sohayel">
+      <p>“Wifey, I know I hurt you, and I’m truly sorry. I never meant to make you feel unimportant — you’re the most precious part of my life. Even when I fall asleep without saying it, you’re always in my heart. I love you more than words can ever express, and I’ll keep trying to be the reason you smile every day.”</p>
+    </div>
+
+    <div class="center">
+      <button id="forgiveBtn" class="btn" aria-label="Forgive me, Wifey">Forgive Me, Wifey 💞</button>
+    </div>
+
+    <div class="hint">Click the button — I hope it makes your heart smile ✨</div>
+
+    <footer>With love, <strong>Sohayel</strong></footer>
+  </div>
+
+  <!-- surprise modal -->
+  <div id="surprise" class="surprise" role="dialog" aria-hidden="true">
+    <div class="surprise-card">
+      <h2>Yay! You forgave me ❤️</h2>
+      <p>I love you forever and always, Wifey. Thank you for being my light. I can't wait to talk and hear your voice — whenever you're ready, I'll be here.</p>
+      <div style="margin-top:18px"><button id="closeBtn" class="btn">I love you 💫</button></div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <script>
+    // create soft floating hearts background
+    const heartsEl = document.querySelector('.hearts');
+    function makeHeart(){
+      const h = document.createElement('div');
+      h.className='heart';
+      const size = Math.random()*22 + 18;
+      h.style.width = size+'px'; h.style.height = size+'px';
+      h.style.left = (Math.random()*100)+'%';
+      h.style.top = (Math.random()*100)+'%';
+      h.style.opacity = (Math.random()*0.5)+0.4;
+      h.style.transform = 'rotate(-45deg) scale(0)';
+      heartsEl.appendChild(h);
+      // animate via JS for variety
+      const delay = Math.random()*3000;
+      setTimeout(()=>{
+        h.style.transition = 'transform 1s ease, opacity 1.2s ease';
+        h.style.transform = 'rotate(-45deg) scale(1)';
+      },50+delay);
+      setTimeout(()=>{
+        h.style.transition = 'transform 6s ease, top 6s linear, opacity 3s ease';
+        h.style.top = (parseFloat(h.style.top) - 40 - Math.random()*30)+'%';
+        h.style.opacity = 0;
+      },800+delay);
+      setTimeout(()=>{h.remove()},9000+delay);
+    }
+    // spawn hearts gently
+    for(let i=0;i<10;i++){ setTimeout(makeHeart, i*300) }
+    setInterval(makeHeart, 2100);
+
+    // confetti logic (lightweight)
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    window.addEventListener('resize', ()=>{ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+    function random(min,max){return Math.random()*(max-min)+min}
+    class ConfettiParticle{
+      constructor(){
+        this.x = random(0,W); this.y = random(-H,0);
+        this.w = random(6,12); this.h = random(8,16);
+        this.color = `hsl(${Math.floor(random(330,350))},80%,60%)`;
+        this.vx = random(-1.6,1.6); this.vy = random(2,6);
+        this.tilt = random(-0.2,0.2);
+        this.rot = random(0,Math.PI*2);
+      }
+      update(){ this.x += this.vx; this.y += this.vy; this.rot += this.tilt; if(this.y>H+20){ this.y = random(-H,0); this.x = random(0,W); } }
+      draw(ctx){ ctx.save(); ctx.translate(this.x,this.y); ctx.rotate(this.rot); ctx.fillStyle = this.color; ctx.fillRect(-this.w/2,-this.h/2,this.w,this.h); ctx.restore(); }
+    }
+    let confetti = [];
+    function burstConfetti(amount=80){ confetti = []; for(let i=0;i<amount;i++) confetti.push(new ConfettiParticle()); animateConfetti(); }
+    let animId = null;
+    function animateConfetti(){ if(animId) cancelAnimationFrame(animId); function frame(){ ctx.clearRect(0,0,W,H); for(const p of confetti){ p.update(); p.draw(ctx); } animId = requestAnimationFrame(frame); } frame(); setTimeout(()=>{ if(animId) cancelAnimationFrame(animId); ctx.clearRect(0,0,W,H); }, 4200); }
+
+    // button interactions
+    const forgiveBtn = document.getElementById('forgiveBtn');
+    const surprise = document.getElementById('surprise');
+    const closeBtn = document.getElementById('closeBtn');
+
+    function playPop(){ try{ const ctx = new (window.AudioContext||window.webkitAudioContext)(); const o = ctx.createOscillator(); const g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.value=740; g.gain.value=0.02; o.start(); setTimeout(()=>{o.frequency.value=620},80); setTimeout(()=>{g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.18); o.stop(ctx.currentTime+0.2)},200);}catch(e){} }
+
+    forgiveBtn.addEventListener('click', ()=>{
+      // tiny bounce
+      forgiveBtn.style.transform = 'scale(0.98)'; setTimeout(()=>forgiveBtn.style.transform='scale(1)',170);
+      // show surprise modal
+      surprise.classList.add('show'); surprise.setAttribute('aria-hidden','false');
+      // confetti + pop
+      burstConfetti(100); playPop();
+    });
+
+    closeBtn.addEventListener('click', ()=>{
+      surprise.classList.remove('show'); surprise.setAttribute('aria-hidden','true');
+      // gentle heart rain
+      for(let i=0;i<8;i++) setTimeout(makeHeart, i*180);
+    });
+
+    // accessibility: allow Enter/Space to trigger when focused
+    forgiveBtn.addEventListener('keyup', (e)=>{ if(e.key==='Enter' || e.key===' ') forgiveBtn.click(); });
+    closeBtn.addEventListener('keyup', (e)=>{ if(e.key==='Enter' || e.key===' ') closeBtn.click(); });
+
+    // small autoplay prevention: some browsers block audio; we play only generated tones on interaction
+  </script>
+</body>
+</html>
